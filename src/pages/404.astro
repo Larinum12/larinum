@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import Brand from '../components/Brand.astro';
+import Icon from '../components/Icon.astro';
+import { locales, localePath, t } from '../i18n';
+---
+
+<Base lang="ru" title="404 · Timur Ismailov / Larinum" noindex alternates={false}>
+  <header class="site-header is-scrolled">
+    <div class="container site-header__inner">
+      <Brand lang="ru" />
+    </div>
+  </header>
+  <main class="not-found" id="main">
+    <div>
+      <p class="not-found__code" aria-hidden="true">404</p>
+      <div class="not-found__langs">
+        {
+          locales.map((l, i) => {
+            const d = t(l).notFound;
+            const Heading = i === 0 ? 'h1' : 'h2';
+            return (
+              <section class="not-found__lang" lang={t(l).meta.htmlLang}>
+                <Heading>{d.title}</Heading>
+                <p>{d.text}</p>
+                <a class="btn btn--ghost btn--small" href={localePath(l)} hreflang={l}>
+                  {d.home}
+                  <span class="btn__icon" aria-hidden="true">
+                    <Icon name="arrow" />
+                  </span>
+                </a>
+              </section>
+            );
+          })
+        }
+      </div>
+    </div>
+  </main>
+</Base>

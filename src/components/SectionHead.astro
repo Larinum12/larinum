@@ -1,0 +1,19 @@
+---
+import Rich from './Rich.astro';
+
+interface Props {
+  num: string;
+  kicker: string;
+  title: string;
+  titleId: string;
+  lead?: string;
+  align?: 'start' | 'center';
+}
+const { num, kicker, title, titleId, lead, align = 'start' } = Astro.props;
+---
+
+<header class:list={['section-head', { 'section-head--center': align === 'center' }]} data-reveal>
+  <p class="kicker"><span class="kicker__num">{num}</span><span class="kicker__line" aria-hidden="true"></span>{kicker}</p>
+  <h2 id={titleId} class="section-title"><Rich text={title} /></h2>
+  {lead && <p class="section-lead">{lead}</p>}
+</header>

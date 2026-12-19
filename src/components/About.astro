@@ -1,0 +1,114 @@
+---
+/**
+ * About: the desk photo, facts, an orbit of tools, then the story, principles and how AI is used.
+ * (The portrait in a doppi and chapan lives in the Uknow scene: it belongs to that project.)
+ * siteConfig.identity.aboutPhoto.src can point to another main photo; otherwise the bundled one is used.
+ */
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+import { photos } from '../data/photos';
+import { siteConfig } from '../config/site';
+import { isHttpsUrl } from '../config/links';
+import { t, type Locale } from '../i18n';
+
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const d = t(lang);
+const a = d.about;
+const photo = siteConfig.identity.aboutPhoto;
+const src = photo.src.trim();
+const override = src.startsWith('/') || isHttpsUrl(src) ? src : '';
+
+// Tools sit on an ellipse: top, then clockwise every 60 degrees.
+const orbit = a.tools.map((name, i) => {
+  const angle = ((-90 + i * 60) * Math.PI) / 180;
+  return { name, x: (50 + 40 * Math.cos(angle)).toFixed(1), y: (50 + 38 * Math.sin(angle)).toFixed(1) };
+});
+---
+
+<section class="section about" id="about" aria-labelledby="about-title" data-atmos="about">
+  <div class="container about-grid">
+    <div class="about-media" data-reveal>
+      <div class="about-photo">
+        <div class="frame">
+          {
+            override ? (
+              <img class="frame__img" src={override} alt={photo.alt[lang]} width="864" height="1152" loading="lazy" decoding="async" />
+            ) : (
+              <Image
+                class="frame__img"
+                src={photos.desk.src}
+                alt={photos.desk.alt[lang]}
+                widths={[440, 660, 864]}
+                sizes="(min-width: 1000px) 440px, 92vw"
+                quality={82}
+                loading="lazy"
+              />
+            )
+          }
+        </div>
+      </div>
+
+      <dl class="facts">
+        {
+          a.facts.map((f) => (
+            <div class="facts__row">
+              <dt class="mono">{f.label}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      <div class="tools">
+        <h3 class="mono tools__title" id="tools-title">{a.toolsLabel}</h3>
+        <div class="tools__orbit">
+          <svg class="tools__ring" viewBox="0 0 400 250" preserveAspectRatio="none" aria-hidden="true" focusable="false" data-smil>
+            <ellipse cx="200" cy="125" rx="160" ry="95" class="tools__ellipse"></ellipse>
+            <ellipse cx="200" cy="125" rx="96" ry="56" class="tools__ellipse tools__ellipse--inner"></ellipse>
+            <circle r="3.5" class="tools__satellite">
+              <animateMotion dur="18s" repeatCount="indefinite" path="M40,125 a160,95 0 1,0 320,0 a160,95 0 1,0 -320,0"></animateMotion>
+            </circle>
+          </svg>
+          <span class="tools__core" aria-hidden="true"><Icon name="spark" /></span>
+          <ul class="tools__list" role="list" aria-labelledby="tools-title">
+            {
+              orbit.map((tool, i) => (
+                <li class="tools__item" style={`--x:${tool.x}%;--y:${tool.y}%;--i:${i}`}>
+                  {tool.name}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="about-text">
+      <SectionHead num="03" kicker={a.kicker} title={a.title} titleId="about-title" />
+      <div class="about-story" data-reveal>
+        {a.paragraphs.map((p) => <p>{p}</p>)}
+      </div>
+      <div class="principles" data-reveal>
+        <h3 class="mono principles__title">{a.principlesTitle}</h3>
+        <ol class="principles__list" role="list">
+          {
+            a.principles.map((p, i) => (
+              <li>
+                <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                {p}
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+      <div class="ai-card" data-reveal data-spot>
+        <h3 class="ai-card__title"><Icon name="spark" />{a.aiTitle}</h3>
+        <p>{a.aiText}</p>
+      </div>
+    </div>
+  </div>
+</section>

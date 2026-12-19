@@ -1,0 +1,109 @@
+---
+import Brand from './Brand.astro';
+import Icon from './Icon.astro';
+import Rich from './Rich.astro';
+import { siteConfig } from '../config/site';
+import { configuredSocials, isLiveForm } from '../config/links';
+import { serviceIds } from '../data/services';
+import { t, type Locale } from '../i18n';
+
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const d = t(lang);
+const ft = d.footer;
+const socials = configuredSocials();
+const year = new Date().getFullYear();
+const isTest = !isLiveForm();
+
+type SocialIcon = 'youtube' | 'instagram' | 'tiktok' | 'telegram' | 'linkedin' | 'github';
+const navLinks = [
+  { id: 'startups', label: d.nav.startups },
+  { id: 'services', label: d.nav.services },
+  { id: 'about', label: d.nav.about },
+  { id: 'process', label: d.nav.process },
+  { id: 'faq', label: d.nav.faq },
+  { id: 'contact', label: d.nav.contact },
+];
+---
+
+<footer class="site-footer" data-atmos="contact">
+  <div class="container footer-inner">
+    <div class="footer-cta" data-reveal>
+      <p class="footer-cta__statement"><Rich text={ft.statement} /></p>
+      <a class="btn btn--primary" href="#contact">
+        {ft.cta}
+        <span class="btn__icon" aria-hidden="true"><Icon name="arrowUpRight" /></span>
+      </a>
+    </div>
+
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <Brand lang={lang} />
+        <p>{ft.tagline}</p>
+      </div>
+
+      <nav class="footer-col" aria-labelledby="footer-nav-title">
+        <h2 class="mono footer-col__title" id="footer-nav-title">{ft.navTitle}</h2>
+        <ul class="footer-links" role="list">
+          {
+            navLinks.map((l) => (
+              <li>
+                <a href={`#${l.id}`}>{l.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div class="footer-col">
+        <h2 class="mono footer-col__title">{ft.servicesTitle}</h2>
+        <ul class="footer-links" role="list">
+          {
+            serviceIds.map((id) => (
+              <li>
+                <a href="#services">{d.services.items[id].title}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h2 class="mono footer-col__title">{ft.socialTitle}</h2>
+        {
+          socials.length > 0 ? (
+            <ul class="footer-links" role="list">
+              {socials.map((s) => (
+                <li>
+                  <a href={s.href} target="_blank" rel="noopener noreferrer me">
+                    <Icon name={s.key as SocialIcon} class="footer-links__icon" />
+                    {s.label}
+                    <span class="sr-only">({d.a11y.newTab})</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="footer-empty">{ft.socialEmpty}</p>
+          )
+        }
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>
+        © {year} {siteConfig.identity.displayName}. {ft.rights}.{isTest && <span> {ft.test}.</span>}
+      </p>
+      <a href="#top">
+        {d.a11y.backTop}
+        <Icon name="arrowUp" class="footer-up" />
+      </a>
+    </div>
+  </div>
+  <div class="footer-horizon" aria-hidden="true">
+    <span class="footer-horizon__planet"></span>
+    <p class="footer-word">{siteConfig.identity.alias.toUpperCase()}</p>
+  </div>
+</footer>

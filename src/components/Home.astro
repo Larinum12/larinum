@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import Cosmos from './Cosmos.astro';
+import Header from './Header.astro';
+import Hero from './Hero.astro';
+import Manifesto from './Manifesto.astro';
+import Startups from './Startups.astro';
+import Services from './Services.astro';
+import About from './About.astro';
+import Process from './Process.astro';
+import Faq from './Faq.astro';
+import Contact from './Contact.astro';
+import Footer from './Footer.astro';
+import { t, type Locale } from '../i18n';
+
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const d = t(lang);
+---
+
+<Base lang={lang} languageRedirect={lang === 'ru'}>
+  <Cosmos />
+  <a class="skip-link" href="#main">{d.a11y.skip}</a>
+  <Header lang={lang} />
+  <main id="main" tabindex="-1">
+    <Hero lang={lang} />
+    <Manifesto lang={lang} />
+    <Startups lang={lang} />
+    <Services lang={lang} />
+    <About lang={lang} />
+    <Process lang={lang} />
+    <Faq lang={lang} />
+    <Contact lang={lang} />
+  </main>
+  <Footer lang={lang} />
+</Base>
+
+<script>
+  import '../scripts/site.ts';
+  import '../scripts/contact-ui.ts';
+  import { initCosmos } from '../scripts/cosmos.ts';
+  import '../scripts/motion.ts';
+
+  try {
+    initCosmos();
+  } catch (error) {
+    console.error(error);
+  }
+</script>

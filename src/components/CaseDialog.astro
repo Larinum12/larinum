@@ -1,0 +1,103 @@
+---
+/** Full case study for one project in a modal dialog (opened by [data-case-open="case-<id>"]). */
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { projectHref } from '../config/links';
+import type { Project } from '../data/projects';
+import { t, type Locale } from '../i18n';
+
+interface Props {
+  lang: Locale;
+  project: Project;
+}
+const { lang, project: p } = Astro.props;
+const d = t(lang);
+const w = d.work;
+const item = w.items[p.id];
+const link = projectHref(p.link);
+---
+
+<dialog class:list={['case', `case--${p.id}`]} id={`case-${p.id}`} aria-labelledby={`case-${p.id}-title`} data-case>
+  <div class="case__head">
+    <div class="case__title-wrap">
+      <span class={`badge badge--${p.status}`}>
+        <span class="badge__dot" aria-hidden="true"></span>
+        {w.status[p.status]}
+      </span>
+      <h2 class="case__title" id={`case-${p.id}-title`}>{item.name}</h2>
+      <p class="mono case__field">{item.field}</p>
+    </div>
+    <button class="case__close" type="button" data-case-close>
+      <Icon name="close" />
+      <span class="sr-only">{w.close}</span>
+    </button>
+  </div>
+  <div class="case__body">
+    {
+      (p.desktop || p.mobile) && (
+        <figure class="case__shots">
+          {p.desktop && (
+            <div class="case__media">
+              <Image
+                src={p.desktop.src}
+                alt={p.desktop.alt[lang]}
+                widths={[480, 960]}
+                sizes="(min-width: 960px) 640px, 70vw"
+                loading="lazy"
+              />
+            </div>
+          )}
+          {p.mobile && (
+            <div class="case__media case__media--phone">
+              <Image
+                src={p.mobile.src}
+                alt={p.mobile.alt[lang]}
+                widths={[200, 390]}
+                sizes="(min-width: 960px) 200px, 25vw"
+                loading="lazy"
+              />
+            </div>
+          )}
+          {p.imageNote && <figcaption class="case__note">{w[p.imageNote]}</figcaption>}
+        </figure>
+      )
+    }
+    <div class="case__grid">
+      <div class="case__block">
+        <h3>{w.labels.idea}</h3>
+        <p>{item.idea}</p>
+      </div>
+      <div class="case__block">
+        <h3>{w.labels.approach}</h3>
+        <p>{item.approach}</p>
+      </div>
+      <div class="case__block">
+        <h3>{w.labels.done}</h3>
+        <ul class="case__list">{item.done.map((x) => <li>{x}</li>)}</ul>
+      </div>
+      <div class="case__block">
+        <h3>{w.labels.status}</h3>
+        <p>{item.status}</p>
+        <h3 class="case__next">{w.labels.next}</h3>
+        <p>{item.next}</p>
+      </div>
+    </div>
+    <div class="case__foot">
+      {
+        link && (
+          <a class="btn btn--ghost btn--small" href={link} target="_blank" rel="noopener noreferrer">
+            {w.visit}
+            <span class="sr-only">({d.a11y.newTab})</span>
+            <span class="btn__icon" aria-hidden="true">
+              <Icon name="arrowUpRight" />
+            </span>
+          </a>
+        )
+      }
+      <a class="btn btn--primary btn--small" href="#contact" data-case-cta>
+        {w.discuss}
+        <span class="btn__icon" aria-hidden="true"><Icon name="arrow" /></span>
+      </a>
+    </div>
+  </div>
+</dialog>

@@ -1,0 +1,99 @@
+---
+import Brand from './Brand.astro';
+import Icon from './Icon.astro';
+import LangSwitch from './LangSwitch.astro';
+import { t, type Locale } from '../i18n';
+
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const d = t(lang);
+
+const links = [
+  { id: 'startups', label: d.nav.startups },
+  { id: 'services', label: d.nav.services },
+  { id: 'about', label: d.nav.about },
+  { id: 'process', label: d.nav.process },
+  { id: 'faq', label: d.nav.faq },
+  { id: 'contact', label: d.nav.contact },
+];
+---
+
+<header class="site-header" data-header>
+  <div class="container site-header__inner">
+    <Brand lang={lang} />
+
+    <nav class="nav" aria-label={d.a11y.mainNav}>
+      <ul class="nav__list" role="list">
+        {
+          links.map((l) => (
+            <li>
+              <a class="nav__link" href={`#${l.id}`} data-nav-link={l.id}>
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <button class="motion-toggle" type="button" aria-pressed="false" aria-label={d.a11y.pauseMotion} data-motion-toggle>
+        <Icon name="pause" class="motion-toggle__pause" />
+        <Icon name="play" class="motion-toggle__play" />
+      </button>
+      <LangSwitch lang={lang} class="header-lang" />
+      <a class="btn btn--primary btn--small header-cta" href="#contact">
+        {d.nav.cta}
+        <span class="btn__icon" aria-hidden="true"><Icon name="arrowUpRight" /></span>
+      </a>
+      <button
+        class="burger"
+        type="button"
+        aria-haspopup="dialog"
+        aria-controls="menu"
+        aria-expanded="false"
+        data-menu-open
+      >
+        <span class="burger__lines" aria-hidden="true"></span>
+        <span class="sr-only">{d.a11y.menuOpen}</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<dialog class="drawer" id="menu" aria-label={d.a11y.mainNav} data-menu>
+  <div class="container drawer__inner">
+    <div class="drawer__top">
+      <Brand lang={lang} />
+      <button class="drawer__close" type="button" data-menu-close>
+        <Icon name="close" />
+        <span class="sr-only">{d.a11y.menuClose}</span>
+      </button>
+    </div>
+    <nav class="drawer__nav" aria-label={d.a11y.mainNav}>
+      <ul class="drawer__list" role="list">
+        {
+          links.map((l, i) => (
+            <li>
+              <a class="drawer__link" href={`#${l.id}`} style={`--i:${i}`} data-menu-link>
+                <span class="drawer__num" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="drawer__bottom">
+      <LangSwitch lang={lang} />
+      <a class="btn btn--primary" href="#contact" data-menu-link>
+        {d.nav.cta}
+        <span class="btn__icon" aria-hidden="true"><Icon name="arrowUpRight" /></span>
+      </a>
+    </div>
+  </div>
+</dialog>

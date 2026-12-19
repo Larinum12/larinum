@@ -1,0 +1,329 @@
+---
+/**
+ * Startups: two full-width scenes with their own worlds.
+ *  - Prod: obsidian robot with an ember visor (Prod's own SIGNAL colour), a HUD ring,
+ *    real app screens in devices and the key numbers as an infographic.
+ *  - Uknow: a cinematic frame (marble statue in a chapan in front of Registan at night, the head
+ *    always whole), the roadmap, the founder seal (Timur in the same doppi and chapan as the
+ *    statue), the Uknow AI card with its Telegram channel and the live landing page.
+ * Then a small teaser for the blog with a live sound wave. Full details open in case dialogs.
+ */
+import { Image } from 'astro:assets';
+import CaseDialog from './CaseDialog.astro';
+import Icon from './Icon.astro';
+import Rich from './Rich.astro';
+import SectionHead from './SectionHead.astro';
+import hand from '../assets/scenes/youknow-hand.png';
+import { photos } from '../data/photos';
+import { projects, type ProjectId } from '../data/projects';
+import { siteConfig } from '../config/site';
+import { isHttpsUrl } from '../config/links';
+import { t, type Locale } from '../i18n';
+
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const d = t(lang);
+const st = d.startups;
+const w = d.work;
+
+const byId = (id: ProjectId) => {
+  const p = projects.find((x) => x.id === id);
+  if (!p) throw new Error(`Project ${id} is missing in src/data/projects.ts`);
+  return p;
+};
+const prod = byId('prod');
+const youknow = byId('youknow');
+const content = byId('content');
+
+const artSrc = (value: string) => {
+  const v = value.trim();
+  return v.startsWith('/') || isHttpsUrl(v) ? v : '';
+};
+// Bundled art is used unless site.ts points to another file.
+const prodArt = artSrc(siteConfig.scenes.prod.src);
+const ykArt = artSrc(siteConfig.scenes.youknow.src);
+const ykLink = isHttpsUrl(siteConfig.projectLinks.youknow) ? siteConfig.projectLinks.youknow.trim() : '';
+const ykHost = ykLink ? new URL(ykLink).host : 'Uknow';
+const aiChannel = isHttpsUrl(siteConfig.projectLinks.uknowAi) ? siteConfig.projectLinks.uknowAi.trim() : '';
+---
+
+<section class="startups" id="startups" aria-labelledby="startups-title">
+  <div class="container startups__head">
+    <SectionHead num="01" kicker={st.kicker} title={st.title} titleId="startups-title" lead={st.lead} />
+  </div>
+
+  <article class="scene scene--prod" aria-labelledby="prod-title" data-atmos="prod" data-project="prod">
+    <div class="scene__backdrop" aria-hidden="true">
+      <span class="scene__grid-lines"></span>
+      <span class="scene__beam"></span>
+    </div>
+    <div class="container scene__layout">
+      <div class="scene__copy" data-reveal>
+        <p class="scene__index mono"><span>1/2</span>{st.founder}</p>
+        <h3 class="scene__name scene__name--prod" id="prod-title">Prod</h3>
+        <p class="scene__tagline">{st.prod.tagline}</p>
+        <div class="scene__status">
+          <span class="badge badge--development">
+            <span class="badge__dot" aria-hidden="true"></span>
+            {w.status.development}
+          </span>
+          <span class="scene__soon">{st.prod.soonNote}</span>
+        </div>
+        <p class="scene__text">{st.prod.text}</p>
+        <h4 class="sr-only">{st.featuresLabel}</h4>
+        <dl class="stats">
+          {
+            st.prod.stats.map((s, i) => (
+              <div class="stat" style={`--d:${i}`}>
+                <dt class="stat__label">{s.label}</dt>
+                <dd class="stat__value" data-count={s.value}>
+                  {s.value}
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+        <button class="btn btn--ghost" type="button" data-case-open="case-prod" aria-haspopup="dialog">
+          {w.more}
+          <span class="sr-only">: Prod</span>
+          <span class="btn__icon" aria-hidden="true"><Icon name="plus" /></span>
+        </button>
+      </div>
+
+      <div class="scene__visual prod-visual" data-reveal style="--d:1">
+        <div class="robot">
+          <span class="robot__halo" aria-hidden="true"></span>
+          <svg class="robot__hud" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+            <circle cx="100" cy="100" r="96" class="robot__hud-ring"></circle>
+            <circle cx="100" cy="100" r="84" class="robot__hud-ticks"></circle>
+            <path d="M100 4 A96 96 0 0 1 183 52" class="robot__hud-arc"></path>
+          </svg>
+          {
+            prodArt ? (
+              <img class="robot__art" src={prodArt} alt={siteConfig.scenes.prod.alt[lang]} loading="lazy" decoding="async" />
+            ) : (
+              <Image
+                class="robot__art"
+                src={photos.robot.src}
+                alt={photos.robot.alt[lang]}
+                widths={[420, 720, 1024]}
+                sizes="(min-width: 1000px) 560px, 92vw"
+                quality={84}
+                loading="lazy"
+              />
+            )
+          }
+          <span class="robot__visor" aria-hidden="true"></span>
+        </div>
+        {
+          prod.desktop && (
+            <figure class="device device--desktop">
+              <span class="device__bar" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+              <Image
+                src={prod.desktop.src}
+                alt={prod.desktop.alt[lang]}
+                widths={[480, 820]}
+                sizes="(min-width: 1000px) 460px, 70vw"
+                loading="lazy"
+              />
+            </figure>
+          )
+        }
+        {
+          prod.mobile && (
+            <figure class="device device--phone">
+              <Image
+                src={prod.mobile.src}
+                alt={prod.mobile.alt[lang]}
+                widths={[180, 320]}
+                sizes="(min-width: 1000px) 150px, 30vw"
+                loading="lazy"
+              />
+            </figure>
+          )
+        }
+        <p class="prod-visual__note mono">{w.shotsNote}</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="scene scene--youknow" aria-labelledby="youknow-title" data-atmos="youknow" data-project="youknow">
+    <div class="scene__backdrop" aria-hidden="true">
+      <span class="scene__beam"></span>
+    </div>
+
+    <div class="yk-frame">
+      {
+        ykArt ? (
+          <img class="yk-frame__img" src={ykArt} alt={siteConfig.scenes.youknow.alt[lang]} loading="lazy" decoding="async" />
+        ) : (
+          <Image
+            class="yk-frame__img"
+            src={photos.registan.src}
+            alt={photos.registan.alt[lang]}
+            widths={[640, 1024, 1536]}
+            sizes="100vw"
+            quality={84}
+            loading="lazy"
+          />
+        )
+      }
+      <span class="yk-frame__shade" aria-hidden="true"></span>
+      <span class="yk-frame__dust" aria-hidden="true"></span>
+      <p class="yk-frame__coords mono" aria-hidden="true">39.6547° N · 66.9758° E</p>
+      <div class="container yk-frame__title" data-reveal>
+        <p class="scene__index mono"><span>2/2</span>{st.founder}</p>
+        <h3 class="scene__name scene__name--youknow" id="youknow-title"><em>U</em>know<span class="yk-dot" aria-hidden="true">.</span></h3>
+        <p class="scene__tagline"><Rich text={st.youknow.tagline} /></p>
+        {
+          ykLink && (
+            <a class="scene__link yk-cta" href={ykLink} target="_blank" rel="noopener noreferrer">
+              {w.visit}
+              <span class="sr-only">: Uknow ({d.a11y.newTab})</span>
+              <Icon name="arrowUpRight" />
+            </a>
+          )
+        }
+      </div>
+    </div>
+
+    <div class="container yk-ikat" aria-hidden="true"></div>
+
+    <div class="container scene__layout yk-body">
+      <div class="scene__copy" data-reveal>
+        <div class="scene__status">
+          <span class="badge badge--development">
+            <span class="badge__dot" aria-hidden="true"></span>
+            {w.status.development}
+          </span>
+        </div>
+        <p class="scene__text">{st.youknow.text}</p>
+        <h4 class="mono roadmap__title">{st.youknow.roadmapLabel}</h4>
+        <ol class="roadmap" role="list">
+          {
+            st.youknow.roadmap.map((r) => (
+              <li class={`roadmap__step roadmap__step--${r.stage}`}>
+                <span class="roadmap__node" aria-hidden="true" />
+                <span class="roadmap__name">{r.title}</span>
+                <span class="roadmap__state mono">{r.state}</span>
+              </li>
+            ))
+          }
+        </ol>
+        <button class="btn btn--ghost" type="button" data-case-open="case-youknow" aria-haspopup="dialog">
+          {w.more}
+          <span class="sr-only">: Uknow</span>
+          <span class="btn__icon" aria-hidden="true"><Icon name="plus" /></span>
+        </button>
+      </div>
+
+      <div class="yk-side" data-reveal style="--d:1">
+        <figure class="yk-founder">
+          <div class="seal">
+            <svg class="seal__ring" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+              <defs>
+                <path id="seal-top" d="M14,100 A86,86 0 0,1 186,100"></path>
+                <path id="seal-bottom" d="M6,100 A94,94 0 0,0 194,100"></path>
+              </defs>
+              <text text-anchor="middle"><textPath href="#seal-top" startOffset="50%">{st.youknow.founderRingTop}</textPath></text>
+              <text text-anchor="middle"><textPath href="#seal-bottom" startOffset="50%">{st.youknow.founderRingBottom}</textPath></text>
+              <path class="seal__star" d="M10,94 L11.4,98.6 L16,100 L11.4,101.4 L10,106 L8.6,101.4 L4,100 L8.6,98.6 Z"></path>
+              <path class="seal__star" d="M190,94 L191.4,98.6 L196,100 L191.4,101.4 L190,106 L188.6,101.4 L184,100 L188.6,98.6 Z"></path>
+            </svg>
+            <Image
+              class="seal__img"
+              src={photos.roots.src}
+              alt={photos.roots.alt[lang]}
+              widths={[240, 360, 520]}
+              sizes="(min-width: 1000px) 240px, 52vw"
+              quality={86}
+              loading="lazy"
+            />
+          </div>
+          <figcaption class="yk-founder__copy">
+            <span class="mono yk-founder__label">{st.youknow.founderLabel}</span>
+            <strong class="yk-founder__name">{st.youknow.founderName}</strong>
+            <span class="yk-founder__text">{st.youknow.founderText}</span>
+          </figcaption>
+        </figure>
+
+        <div class="yk-ai" data-spot>
+          <Image class="yk-ai__art" src={hand} alt="" widths={[320, 520]} sizes="260px" loading="lazy" aria-hidden="true" />
+          <div class="yk-ai__copy">
+            <h4 class="yk-ai__title"><Icon name="ai" />{st.youknow.aiTitle}</h4>
+            <span class="yk-ai__badge mono"><span class="badge__dot" aria-hidden="true"></span>{st.youknow.aiBadge}</span>
+            <p>{st.youknow.aiText}</p>
+            <div class="yk-ai__links">
+              {
+                aiChannel && (
+                  <a class="yk-ai__link" href={aiChannel} target="_blank" rel="noopener noreferrer">
+                    {st.youknow.aiChannel}
+                    <span class="sr-only">: Uknow AI, Telegram ({d.a11y.newTab})</span>
+                    <Icon name="arrowUpRight" />
+                  </a>
+                )
+              }
+              <a class="yk-ai__link" href="#contact" data-service="ai">
+                {d.services.items.ai.title}
+                <Icon name="arrow" />
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {
+      youknow.desktop && (
+        <div class="container yk-site-wrap" data-reveal>
+          <figure class="yk-site">
+            <span class="yk-site__bar" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <span class="yk-site__url mono">{ykHost}</span>
+            </span>
+            <Image src={youknow.desktop.src} alt={youknow.desktop.alt[lang]} widths={[640, 1024, 1440]} sizes="(min-width: 1000px) 1040px, 92vw" quality={84} loading="lazy" />
+          </figure>
+          {
+            youknow.mobile && (
+              <figure class="yk-phone">
+                <Image src={youknow.mobile.src} alt={youknow.mobile.alt[lang]} widths={[200, 320, 480]} sizes="(min-width: 1000px) 230px, 34vw" quality={84} loading="lazy" />
+              </figure>
+            )
+          }
+          <p class="yk-site__note mono">{w.landingNote}</p>
+        </div>
+      )
+    }
+  </article>
+
+  <div class="container also" data-atmos="void">
+    <article class="also-card" aria-labelledby="content-title" data-project="content" data-reveal data-spot>
+      <p class="mono also-card__kicker">{st.alsoTitle}</p>
+      <div class="also-card__main">
+        <h3 class="also-card__title" id="content-title">{w.items.content.name}</h3>
+        <span class="badge badge--soon">
+          <span class="badge__dot" aria-hidden="true"></span>
+          {w.status.soon}
+        </span>
+      </div>
+      <p class="also-card__text">{w.items.content.summary}</p>
+      <button class="btn btn--ghost" type="button" data-case-open="case-content" aria-haspopup="dialog">
+        {w.more}
+        <span class="sr-only">: {w.items.content.name}</span>
+        <span class="btn__icon" aria-hidden="true"><Icon name="plus" /></span>
+      </button>
+    </article>
+  </div>
+
+  <CaseDialog lang={lang} project={prod} />
+  <CaseDialog lang={lang} project={youknow} />
+  <CaseDialog lang={lang} project={content} />
+</section>

@@ -1,0 +1,19 @@
+---
+/**
+ * Fixed deep-space backdrop behind the whole page, purely decorative:
+ *  - gas: the GPU nebula (src/scripts/nebula.ts), colours follow the section on screen;
+ *  - CSS nebulae: the fallback when WebGL is missing or software-only;
+ *  - stars: the canvas starfield and the flight through it (src/scripts/cosmos.ts);
+ *  - grain and a vignette that pull the edges into black.
+ */
+---
+
+<div class="cosmos" aria-hidden="true">
+  <canvas class="cosmos__gas" data-cosmos-gas></canvas>
+  <div class="cosmos__nebula cosmos__nebula--a" data-nebula="0.7"></div>
+  <div class="cosmos__nebula cosmos__nebula--b" data-nebula="1"></div>
+  <div class="cosmos__nebula cosmos__nebula--c" data-nebula="0.5"></div>
+  <canvas class="cosmos__stars" data-cosmos></canvas>
+  <div class="cosmos__grain"></div>
+  <div class="cosmos__vignette"></div>
+</div>

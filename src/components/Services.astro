@@ -1,0 +1,73 @@
+---
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+import { serviceIds } from '../data/services';
+import { t, type Locale } from '../i18n';
+
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const s = t(lang).services;
+---
+
+<section class="section services" id="services" aria-labelledby="services-title" data-atmos="services">
+  <div class="container">
+    <SectionHead num="02" kicker={s.kicker} title={s.title} titleId="services-title" lead={s.lead} />
+
+    <ol class="svc-list" role="list">
+      {
+        serviceIds.map((id, i) => {
+          const item = s.items[id];
+          return (
+            <li class:list={['svc', { 'svc--ai': id === 'ai' }]} data-reveal data-spot>
+              <span class="svc__num mono" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <div class="svc__main">
+                <h3 class="svc__title" id={`service-${id}`}>
+                  <span class="svc__icon" aria-hidden="true">
+                    <Icon name={id} />
+                  </span>
+                  {item.title}
+                </h3>
+                <p class="svc__outcome">{item.outcome}</p>
+              </div>
+              <div class="svc__detail">
+                <p class="sr-only">{s.deliverablesLabel}</p>
+                <ul class="svc__chips" role="list">
+                  {item.deliverables.map((x) => (
+                    <li>{x}</li>
+                  ))}
+                </ul>
+                <p class="svc__for">
+                  <span class="mono">{s.forLabel}</span>
+                  {item.for}
+                </p>
+                {item.note && <p class="svc__note">{item.note}</p>}
+              </div>
+              <a class="svc__cta" href="#contact" data-service={id}>
+                <span class="svc__cta-text">{s.cta}</span>
+                <span class="sr-only">: {item.title}</span>
+                <span class="svc__cta-icon" aria-hidden="true">
+                  <Icon name="arrowUpRight" />
+                </span>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ol>
+
+    <div class="pricing" data-reveal data-spot>
+      <div>
+        <h3 class="pricing__title">{s.pricingTitle}</h3>
+        <p class="pricing__text">{s.pricing}</p>
+      </div>
+      <a class="btn btn--primary" href="#contact">
+        {s.pricingCta}
+        <span class="btn__icon" aria-hidden="true"><Icon name="arrow" /></span>
+      </a>
+    </div>
+  </div>
+</section>

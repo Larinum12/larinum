@@ -1,0 +1,32 @@
+---
+import SectionHead from './SectionHead.astro';
+import { t, type Locale } from '../i18n';
+
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const f = t(lang).faq;
+---
+
+<section class="section faq" id="faq" aria-labelledby="faq-title" data-atmos="services">
+  <div class="container faq-grid">
+    <SectionHead num="05" kicker={f.kicker} title={f.title} titleId="faq-title" />
+    <div class="faq-list" data-reveal>
+      {
+        f.items.map((item, i) => (
+          <details class="faq-item">
+            <summary>
+              <span class="faq-item__num mono" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <span class="faq-item__q">{item.q}</span>
+              <span class="faq-item__icon" aria-hidden="true" />
+            </summary>
+            <p class="faq-item__answer">{item.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,142 @@
+---
+/**
+ * First screen: giant LARINUM word, a real planet crescent rising in front of it,
+ * and the portrait standing in front of everything. Until a photo is set in
+ * siteConfig.identity.portrait.src a glowing sphere takes its place (no fake photo).
+ */
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import Rich from './Rich.astro';
+import planet from '../assets/scenes/planet.png';
+import { photos } from '../data/photos';
+import { siteConfig } from '../config/site';
+import { isHttpsUrl } from '../config/links';
+import { t, type Locale } from '../i18n';
+
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const d = t(lang);
+const h = d.hero;
+const id = siteConfig.identity;
+const word = id.alias.toUpperCase();
+const portrait = id.portrait;
+const src = portrait.src.trim();
+// The bundled portrait is used unless site.ts points to another file.
+const override = src.startsWith('/') || isHttpsUrl(src) ? src : '';
+const hasPhoto = true;
+const photoClass = portrait.grayscale ? 'hero__photo hero__photo--gray' : 'hero__photo';
+---
+
+<section class:list={['hero', { 'hero--photo': hasPhoto }]} id="top" aria-labelledby="hero-title" data-atmos="hero">
+  <div class="hero__screen">
+    <div class="hero__stage">
+      <p class="hero__word" aria-hidden="true" data-depth="0.18">{word}</p>
+      <div class="hero__planet" aria-hidden="true" data-depth="0.1">
+        <Image src={planet} alt="" widths={[480, 700]} sizes="(min-width: 900px) 760px, 130vw" loading="eager" />
+      </div>
+      <svg class="hero__orbits" viewBox="0 0 1000 400" aria-hidden="true" focusable="false" data-smil>
+        <ellipse cx="500" cy="200" rx="470" ry="120" class="hero__orbit hero__orbit--a"></ellipse>
+        <ellipse cx="500" cy="200" rx="360" ry="88" class="hero__orbit hero__orbit--b"></ellipse>
+        <circle r="4" class="hero__satellite">
+          <animateMotion dur="26s" repeatCount="indefinite" path="M30,200 a470,120 0 1,0 940,0 a470,120 0 1,0 -940,0"></animateMotion>
+        </circle>
+      </svg>
+      <div class="hero__figure" data-depth="-0.04">
+        <div class="orb" aria-hidden={hasPhoto ? 'true' : undefined} data-portrait-placeholder>
+          <span class="orb__glow"></span>
+          <span class="orb__sphere"></span>
+          <span class="orb__ring"></span>
+          {!hasPhoto && <span class="orb__caption mono">{h.portraitSoon}</span>}
+        </div>
+        {
+          override ? (
+            <img
+              class={photoClass}
+              src={override}
+              alt={portrait.alt[lang]}
+              width="896"
+              height="1119"
+              loading="eager"
+              decoding="async"
+              fetchpriority="high"
+              data-portrait-img
+            />
+          ) : (
+            <Image
+              class={photoClass}
+              src={photos.hero.src}
+              alt={photos.hero.alt[lang]}
+              widths={[480, 720, 896]}
+              sizes="(min-width: 900px) 44vw, 90vw"
+              quality={82}
+              loading="eager"
+              fetchpriority="high"
+              data-portrait-img
+            />
+          )
+        }
+      </div>
+      <ul class="hero__chips" role="list" aria-hidden="true">
+        <li class="hchip hchip--prod" data-depth="0.07">
+          <span class="hchip__dot"></span>
+          <b>Prod</b>
+          <span>{d.work.status.development}</span>
+        </li>
+        <li class="hchip hchip--ai" data-depth="0.11">
+          <span class="hchip__dot"></span>
+          <b>Uknow AI</b>
+          <span>{h.chipAi}</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="container hero__content">
+      <div class="hero__intro">
+        <p class="hero__eyebrow mono"><span class="hero__pulse" aria-hidden="true"></span><span class="eyebrow-roles"><span class="eyebrow-roles__list">{h.eyebrow.split(/\s*·\s*/).map((role, i) => <span>{i > 0 && <span class="sr-only">, </span>}{role}</span>)}</span></span></p>
+        <h1 class="hero__title" id="hero-title"><Rich text={h.title} /></h1>
+      </div>
+      <div class="hero__side">
+        <p class="hero__lead">{h.lead}</p>
+        <div class="hero__ctas">
+          <a class="btn btn--primary" href="#startups">
+            {h.ctaStartups}
+            <span class="btn__icon" aria-hidden="true"><Icon name="arrowDown" /></span>
+          </a>
+          <a class="btn btn--ghost" href="#contact">
+            {h.ctaProject}
+            <span class="btn__icon" aria-hidden="true"><Icon name="arrowUpRight" /></span>
+          </a>
+        </div>
+        <p class="hero__status"><span class="badge__dot" aria-hidden="true"></span>{h.status}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="container hero__roles">
+    <h2 class="sr-only">{h.rolesLabel}</h2>
+    <ol class="roles" role="list">
+      {
+        h.roles.map((r, i) => (
+          <li class="role" data-reveal data-spot style={`--d:${i}`}>
+            <span class="role__num mono" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <h3 class="role__title">{r.title}</h3>
+            <p class="role__text">{r.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+
+  <div class="container hero__foot">
+    <p class="mono">{h.location}</p>
+    <p class="mono hero__langs">{h.langs}</p>
+    <a class="hero__scroll mono" href="#manifesto">
+      {h.scroll}
+      <span class="hero__scroll-line" aria-hidden="true"></span>
+    </a>
+  </div>
+</section>

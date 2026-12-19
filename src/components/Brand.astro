@@ -1,0 +1,23 @@
+---
+import { Image } from 'astro:assets';
+import { photos } from '../data/photos';
+import { siteConfig } from '../config/site';
+import { localePath, t, type Locale } from '../i18n';
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const d = t(lang);
+const id = siteConfig.identity;
+// The visible name is part of the accessible name (WCAG 2.5.3 "label in name").
+const homeSuffix = d.a11y.home.replace(id.displayName, '').replace(/^[,\s]+/, '');
+---
+
+<a class="brand" href={localePath(lang)}>
+  <span class="brand__mark" aria-hidden="true"><Image src={photos.avatar.src} alt="" width={40} height={40} densities={[2, 3]} loading="eager" decoding="async" /></span>
+  <span class="brand__text">
+    <span class="brand__name">{id.fullName}</span>
+    <span class="brand__alias"><span class="sr-only">&nbsp;/ </span>{id.alias}</span>
+  </span>
+  <span class="sr-only">, {homeSuffix}</span>
+</a>

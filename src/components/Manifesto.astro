@@ -1,0 +1,50 @@
+---
+/**
+ * Manifesto: one large statement whose words light up while it scrolls through the screen
+ * (src/scripts/motion.ts sets --p). Without JS or with reduced motion all words are lit.
+ */
+import { t, type Locale } from '../i18n';
+
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const m = t(lang).manifesto;
+
+// Split into words, keeping *accent* groups marked so they render in the serif italic.
+// Punctuation that follows an accent group is glued to it without a space.
+const words: Array<{ text: string; accent: boolean; glue: boolean }> = [];
+m.text.split('*').forEach((chunk, i) => {
+  const glueFirst = /^[.,;:!?]/.test(chunk);
+  chunk
+    .split(/\s+/)
+    .filter(Boolean)
+    .forEach((w, j) => words.push({ text: w, accent: i % 2 === 1, glue: j === 0 && glueFirst }));
+});
+---
+
+<section class="section manifesto" id="manifesto" aria-labelledby="manifesto-title" data-atmos="void">
+  <div class="container">
+    <h2 class="kicker" id="manifesto-title"><span class="kicker__num">00</span><span class="kicker__line" aria-hidden="true"></span>{m.kicker}</h2>
+    <p class="manifesto__text" data-manifesto style={`--n:${words.length}`}>
+      {
+        words.map((w, i) => (
+          <>
+            {i > 0 && !w.glue && (i === words.length - 1 || words[i - 1].text.length <= 2 ? '\u00a0' : ' ')}
+            <span class:list={['mw', { 'mw--accent': w.accent }]} style={`--i:${i}`}>{w.text}</span>
+          </>
+        ))
+      }
+    </p>
+    <dl class="manifesto__facts">
+      {
+        m.facts.map((f, i) => (
+          <div class="mfact" data-reveal style={`--d:${i}`}>
+            <dt class="mfact__label">{f.label}</dt>
+            <dd class="mfact__value" data-count={/^\d+$/.test(f.value) ? f.value : undefined}>{f.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>

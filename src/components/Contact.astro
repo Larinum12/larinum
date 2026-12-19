@@ -1,0 +1,278 @@
+---
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+import { siteConfig } from '../config/site';
+import { configuredDirectContacts, isLiveForm } from '../config/links';
+import { serviceIds } from '../data/services';
+import { contactMethods, LIMITS } from '../scripts/brief';
+import { t, type Locale } from '../i18n';
+
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const d = t(lang);
+const c = d.contact;
+const f = c.fields;
+const live = isLiveForm();
+const direct = configuredDirectContacts();
+const telegram = direct.find((link) => link.key === 'telegram');
+
+type IconName = 'telegram' | 'whatsapp' | 'mail' | 'phone';
+const directIcon: Record<string, IconName> = { telegram: 'telegram', whatsapp: 'whatsapp', email: 'mail', phone: 'phone' };
+
+const serviceLabels: Record<string, string> = Object.fromEntries(
+  serviceIds.map((id) => [id, d.services.items[id].title]),
+);
+serviceLabels.other = f.service.other;
+
+const clientData = {
+  lang,
+  mode: live ? 'live' : 'demo',
+  endpoint: live ? siteConfig.contact.formEndpoint.trim() : '',
+  serviceIds: [...serviceIds],
+  errors: c.errors,
+  brief: c.brief,
+  methods: f.method.options,
+  placeholders: f.contact.placeholders,
+  services: serviceLabels,
+  ui: {
+    copied: c.copied,
+    copyFailed: c.copyFailed,
+    sending: c.sending,
+    sent: c.sent,
+    sendFailed: c.sendFailed,
+    submit: live ? c.submitLive : c.submitDemo,
+  },
+};
+const clientJson = JSON.stringify(clientData).replace(/</g, '\\u003c');
+---
+
+<section class="section contact" id="contact" aria-labelledby="contact-title" data-atmos="contact">
+  <div class="container contact-grid">
+    <div class="contact-info">
+      <SectionHead num="06" kicker={c.kicker} title={c.title} titleId="contact-title" lead={c.lead} />
+
+      {
+        !live && (
+          <div class="notice" role="note" data-reveal>
+            <Icon name="info" />
+            <div>
+              <p class="notice__title">{c.demoTitle}</p>
+              <p class="notice__text">{c.demo}</p>
+            </div>
+          </div>
+        )
+      }
+
+      <div class="direct" data-reveal>
+        <h3 class="mono direct__title">{c.directTitle}</h3>
+        {
+          direct.length > 0 ? (
+            <ul class="direct__list" role="list">
+              {direct.map((link) => (
+                <li>
+                  <a
+                    class="btn btn--ghost btn--small"
+                    href={link.href}
+                    target={link.external ? '_blank' : undefined}
+                    rel={link.external ? 'noopener noreferrer' : undefined}
+                  >
+                    {link.label}
+                    {link.external && <span class="sr-only">({d.a11y.newTab})</span>}
+                    <span class="btn__icon" aria-hidden="true">
+                      <Icon name={directIcon[link.key] ?? 'arrowUpRight'} />
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="direct__empty">{c.directEmpty}</p>
+          )
+        }
+      </div>
+
+      <p class="privacy-note" data-reveal><Icon name="lock" />{live ? c.privacyLive : c.privacyDemo}</p>
+    </div>
+
+    <div class="form-card" data-reveal style="--d:1">
+      <div data-brief-form-wrap>
+        <h3 class="form-card__title">{c.formTitle}</h3>
+        <noscript><p class="form__noscript">{c.noscript}</p></noscript>
+        <form class="form" id="brief-form" method="post" novalidate data-brief-form>
+          <p class="form__summary-error" id="brief-errors" role="alert" data-brief-errors></p>
+
+          <div class="form__row form__row--2">
+            <div class="field">
+              <label class="field__label" for="f-name">
+                {f.name.label}<span class="field__req" aria-hidden="true">*</span>
+              </label>
+              <input
+                class="input"
+                id="f-name"
+                name="name"
+                type="text"
+                autocomplete="name"
+                maxlength={LIMITS.name}
+                placeholder={f.name.placeholder}
+                required
+                aria-describedby="e-name"
+              />
+              <p class="field__error" id="e-name" data-error-for="name"></p>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="f-method">
+                {f.method.label}<span class="field__req" aria-hidden="true">*</span>
+              </label>
+              <select class="select" id="f-method" name="method" required>
+                {contactMethods.map((m) => <option value={m}>{f.method.options[m]}</option>)}
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="f-contact">
+              {f.contact.label}<span class="field__req" aria-hidden="true">*</span>
+            </label>
+            <input
+              class="input"
+              id="f-contact"
+              name="contact"
+              type="text"
+              autocomplete="off"
+              maxlength={LIMITS.contact}
+              placeholder={f.contact.placeholders.telegram}
+              required
+              aria-describedby="e-contact"
+              spellcheck="false"
+            />
+            <p class="field__error" id="e-contact" data-error-for="contact"></p>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="f-service">
+              {f.service.label}<span class="field__req" aria-hidden="true">*</span>
+            </label>
+            <select class="select" id="f-service" name="service" required aria-describedby="e-service">
+              <option value="" disabled selected>{f.service.placeholder}</option>
+              {serviceIds.map((id) => <option value={id}>{d.services.items[id].title}</option>)}
+              <option value="other">{f.service.other}</option>
+            </select>
+            <p class="field__error" id="e-service" data-error-for="service"></p>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="f-description">
+              {f.description.label}<span class="field__req" aria-hidden="true">*</span>
+            </label>
+            <textarea
+              class="textarea"
+              id="f-description"
+              name="description"
+              rows="5"
+              maxlength={LIMITS.description}
+              placeholder={f.description.placeholder}
+              required
+              aria-describedby="h-description e-description"></textarea>
+            <p class="field__hint" id="h-description">{f.description.hint}</p>
+            <p class="field__error" id="e-description" data-error-for="description"></p>
+          </div>
+
+          <div class="form__row form__row--2">
+            <div class="field">
+              <label class="field__label" for="f-budget">
+                {f.budget.label} <span class="field__opt">({c.optional})</span>
+              </label>
+              <input
+                class="input"
+                id="f-budget"
+                name="budget"
+                type="text"
+                autocomplete="off"
+                maxlength={LIMITS.budget}
+                placeholder={f.budget.placeholder}
+                aria-describedby="e-budget"
+              />
+              <p class="field__error" id="e-budget" data-error-for="budget"></p>
+            </div>
+            <div class="field">
+              <label class="field__label" for="f-deadline">
+                {f.deadline.label} <span class="field__opt">({c.optional})</span>
+              </label>
+              <input
+                class="input"
+                id="f-deadline"
+                name="deadline"
+                type="text"
+                autocomplete="off"
+                maxlength={LIMITS.deadline}
+                placeholder={f.deadline.placeholder}
+                aria-describedby="e-deadline"
+              />
+              <p class="field__error" id="e-deadline" data-error-for="deadline"></p>
+            </div>
+          </div>
+
+          <div class="sr-only" aria-hidden="true">
+            <label for="f-website">Website</label>
+            <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div class="form__actions">
+            <button class="btn btn--primary" type="submit" disabled data-brief-submit>
+              <span data-submit-label>{live ? c.submitLive : c.submitDemo}</span>
+              <span class="btn__icon" aria-hidden="true"><Icon name="arrow" /></span>
+            </button>
+            <span class="mono" style="color: var(--c-muted)">* {c.required}</span>
+          </div>
+        </form>
+      </div>
+
+      <div class="brief" data-brief-result hidden>
+        <h3 class="brief__title" tabindex="-1" data-brief-title>{c.summaryTitle}</h3>
+        <p class="brief__lead">{c.summaryLead}</p>
+        {
+          !live && (
+            <div class="notice" role="note" data-brief-demo>
+              <Icon name="info" />
+              <p class="notice__text" style="color: var(--c-text)">
+                {c.demo}
+              </p>
+            </div>
+          )
+        }
+        <pre class="brief__preview" data-brief-preview tabindex="0" role="region" aria-label={c.summaryTitle}></pre>
+        <div class="brief__actions">
+          <button class="btn btn--primary btn--small" type="button" data-brief-copy>
+            {c.copy}
+            <span class="btn__icon" aria-hidden="true"><Icon name="copy" /></span>
+          </button>
+          {
+            telegram && (
+              <a class="btn btn--ghost btn--small" href={telegram.href} target="_blank" rel="noopener noreferrer" data-brief-telegram>
+                {c.openTelegram}
+                <span class="sr-only"> ({d.a11y.newTab})</span>
+                <span class="btn__icon" aria-hidden="true"><Icon name="telegram" /></span>
+              </a>
+            )
+          }
+          <button class="btn btn--ghost btn--small" type="button" data-brief-download>
+            {c.download}
+            <span class="btn__icon" aria-hidden="true"><Icon name="download" /></span>
+          </button>
+          <button class="btn btn--ghost btn--small" type="button" data-brief-edit>
+            {c.edit}
+            <span class="btn__icon" aria-hidden="true"><Icon name="edit" /></span>
+          </button>
+          <button class="btn btn--plain btn--small" type="button" data-brief-reset>
+            {c.reset}
+          </button>
+        </div>
+        <p class="brief__status" role="status" aria-live="polite" data-brief-status></p>
+      </div>
+    </div>
+  </div>
+  <script type="application/json" id="brief-data" set:html={clientJson} />
+</section>

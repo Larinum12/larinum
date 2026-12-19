@@ -1,0 +1,138 @@
+---
+import '@fontsource-variable/onest';
+import '@fontsource-variable/big-shoulders-display';
+import '@fontsource-variable/cormorant-garamond/wght-italic.css';
+import '@fontsource-variable/cormorant-garamond/wght.css';
+import '@fontsource-variable/martian-mono';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import { siteConfig } from '../config/site';
+import { configuredSocials } from '../config/links';
+import { t, locales, localePath, hreflang, type Locale } from '../i18n';
+
+interface Props {
+  lang: Locale;
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+  /** Emit hreflang alternates (home pages only). */
+  alternates?: boolean;
+  /** Root page: may redirect a first-time visitor to the saved or browser language. */
+  languageRedirect?: boolean;
+}
+
+const { lang, title, description, noindex = false, alternates = true, languageRedirect = false } = Astro.props;
+const d = t(lang);
+const pageTitle = title ?? d.meta.title;
+const pageDescription = description ?? d.meta.description;
+
+// Absolute base URL when known (see astro.config.mjs: SITE_URL, siteConfig.siteUrl, Netlify URL).
+const base = (Astro.site?.toString() || '').replace(/\/$/, '');
+const abs = (path: string) => (base ? `${base}${path}` : path);
+const canonical = base && !noindex ? abs(Astro.url.pathname) : null;
+const ogImage = abs('/og.png');
+
+const ogLocales: Record<Locale, string> = { ru: 'ru_RU', uz: 'uz_UZ', en: 'en_US' };
+
+const sameAs = configuredSocials().map((s) => s.href);
+const personLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: siteConfig.identity.fullName,
+  alternateName: siteConfig.identity.alias,
+  jobTitle: 'Founder, Entrepreneur, Digital Creator',
+  description: pageDescription,
+  knowsLanguage: ['ru', 'uz', 'en'],
+  address: { '@type': 'PostalAddress', addressCountry: siteConfig.location.country },
+  ...(base ? { url: abs('/') } : {}),
+  ...(sameAs.length ? { sameAs } : {}),
+};
+const ldJson = JSON.stringify(personLd).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html lang={d.meta.htmlLang} data-locale={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+    {
+      languageRedirect && (
+        <script is:inline>
+          (function () {
+            try {
+              if (location.pathname !== '/' && location.pathname !== '/index.html') return;
+              // Search engines must index the Russian root page as it is.
+              if (/bot|crawl|spider|slurp|mediapartners|inspectiontool|lighthouse/i.test(navigator.userAgent)) return;
+              // Navigation inside the site (e.g. clicking RU in the switcher) never redirects.
+              if (document.referrer) {
+                try {
+                  if (new URL(document.referrer).origin === location.origin) return;
+                } catch (e) {}
+              }
+              var supported = ['ru', 'uz', 'en'];
+              var saved = null;
+              try {
+                saved = localStorage.getItem('larinum-lang');
+              } catch (e) {}
+              var target = null;
+              if (saved && supported.indexOf(saved) !== -1) {
+                target = saved;
+              } else {
+                var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+                for (var i = 0; i < langs.length; i++) {
+                  var code = String(langs[i] || '').toLowerCase().slice(0, 2);
+                  if (supported.indexOf(code) !== -1) {
+                    target = code;
+                    break;
+                  }
+                }
+              }
+              if (target && target !== 'ru') location.replace('/' + target + '/' + location.search + location.hash);
+            } catch (e) {}
+          })();
+        </script>
+      )
+    }
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <meta name="author" content={siteConfig.identity.fullName} />
+    <meta name="theme-color" content="#03040a" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="format-detection" content="telephone=no" />
+    {noindex && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    {
+      alternates &&
+        locales.map((l) => <link rel="alternate" hreflang={hreflang[l]} href={abs(localePath(l))} />)
+    }
+    {alternates && <link rel="alternate" hreflang="x-default" href={abs('/')} />}
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteConfig.identity.displayName} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:locale" content={ogLocales[lang]} />
+    {locales.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={ogLocales[l]} />)}
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={siteConfig.identity.displayName} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={pageDescription} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <script type="application/ld+json" set:html={ldJson} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

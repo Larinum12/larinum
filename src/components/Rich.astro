@@ -1,0 +1,12 @@
+---
+/**
+ * Renders a dictionary string where *words in asterisks* become the italic serif accent.
+ * Keeps the texts in ru/uz/en.ts plain and translatable.
+ */
+interface Props {
+  text: string;
+}
+const parts = Astro.props.text.split('*');
+---
+
+{parts.map((part, i) => (i % 2 === 1 ? <em class="serif">{part}</em> : part))}

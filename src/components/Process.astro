@@ -1,0 +1,62 @@
+---
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+import { t, type Locale } from '../i18n';
+
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const p = t(lang).process;
+---
+
+<section class="section process" id="process" aria-labelledby="process-title" data-atmos="about">
+  <div class="container">
+    <SectionHead num="04" kicker={p.kicker} title={p.title} titleId="process-title" />
+
+    <ol class="timeline" role="list" data-timeline>
+      {
+        p.steps.map((s, i) => (
+          <li class="tl-step" data-reveal style={`--d:${i}`}>
+            <span class="tl-step__node" aria-hidden="true" />
+            <span class="tl-step__num" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <h3 class="tl-step__title">{s.title}</h3>
+            <p class="tl-step__text">{s.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="exchange">
+      <div class="exchange__card" data-reveal data-spot>
+        <h3 class="mono exchange__title">{p.youGiveTitle}</h3>
+        <ul class="exchange__list" role="list">
+          {
+            p.youGive.map((x) => (
+              <li>
+                <Icon name="arrow" />
+                {x}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="exchange__card" data-reveal data-spot style="--d:1">
+        <h3 class="mono exchange__title">{p.youGetTitle}</h3>
+        <ul class="exchange__list" role="list">
+          {
+            p.youGet.map((x) => (
+              <li>
+                <Icon name="check" />
+                {x}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+    <p class="process-note" data-reveal>{p.note}</p>
+  </div>
+</section>
